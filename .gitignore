@@ -1,0 +1,25 @@
+__pycache__/
+*.pyc
+*.bak-adjoin
+
+# Contém dados reais e senha do domínio
+.env
+adjoin.conf
+adjoin-lote.env
+*.senha
+
+# Implantação em massa
+hosts.txt
+logs-implantacao/
+ansible/inventory.ini
+ansible/vars/vault.yml
+
+# Chaves, caches e logs que não devem ir para o repositório
+*.key
+*.pem
+*.crt
+*.keytab
+krb5.keytab
+*.cc
+*.log
+

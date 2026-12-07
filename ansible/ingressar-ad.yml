@@ -1,0 +1,92 @@
+---
+# Ingressa estações Linux no Active Directory usando o adjoin.py.
+#
+# Uso:
+#   cp inventory.exemplo.ini inventory.ini    # edite os hosts
+#   cp vars/vault.exemplo.yml vars/vault.yml  # preencha ad_senha
+#   ansible-vault encrypt vars/vault.yml
+#   ansible-playbook -i inventory.ini ingressar-ad.yml --ask-become-pass --ask-vault-pass
+#
+# Para simular sem alterar nada, adicione --check ou edite a tarefa
+# "Ingressar no domínio" para incluir --simular.
+
+- name: Ingressar estações Linux no Active Directory
+  hosts: linux
+  become: true
+  gather_facts: false
+
+  vars:
+    adjoin_dir: /opt/adjoin
+    ad_env: /etc/adjoin.env
+    ad_senha_arquivo: /root/adjoin.senha
+
+  vars_files:
+    - vars/vault.yml
+
+  tasks:
+    - name: Conferir variáveis obrigatórias
+      assert:
+        that:
+          - ad_dominio is defined and (ad_dominio | string | length) > 0
+          - ad_servidor is defined and (ad_servidor | string | length) > 0
+          - ad_admin is defined and (ad_admin | string | length) > 0
+          - ad_senha is defined and (ad_senha | string | length) > 0
+        fail_msg: >-
+          Defina ad_dominio, ad_servidor, ad_admin e ad_senha
+          (este último em vars/vault.yml, criptografado com ansible-vault).
+
+    - name: Criar diretório da ferramenta
+      file:
+        path: "{{ adjoin_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Copiar adjoin.py
+      copy:
+        src: "{{ playbook_dir }}/../adjoin.py"
+        dest: "{{ adjoin_dir }}/adjoin.py"
+        mode: "0755"
+
+    - name: Gravar configuração do lote
+      template:
+        src: templates/adjoin.env.j2
+        dest: "{{ ad_env }}"
+        owner: root
+        group: root
+        mode: "0600"
+
+    - name: Ingressar e limpar a senha
+      block:
+        - name: Gravar senha temporária
+          copy:
+            content: "{{ ad_senha }}\n"
+            dest: "{{ ad_senha_arquivo }}"
+            owner: root
+            group: root
+            mode: "0600"
+          no_log: true
+
+        - name: Ingressar no domínio
+          command:
+            cmd: "python3 {{ adjoin_dir }}/adjoin.py --env {{ ad_env }} instalar"
+          args:
+            creates: /etc/krb5.keytab
+          register: ingresso
+
+        - name: Validar resolução do usuário de teste
+          command: "getent passwd {{ ad_usuario_teste }}"
+          register: getent
+          changed_when: false
+          when: (ad_usuario_teste | default('') | length) > 0
+
+      always:
+        - name: Remover senha temporária
+          file:
+            path: "{{ ad_senha_arquivo }}"
+            state: absent
+
+        - name: Remover senha da configuração
+          replace:
+            path: "{{ ad_env }}"
+            regexp: '^(AD_SENHA|AD_SENHA_ARQUIVO)=.*$'
+            replace: ''

@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Compilar adjoin.py
+        run: python3 -m py_compile adjoin.py
+
+      - name: Verificar sintaxe dos scripts
+        run: |
+          for f in *.sh; do
+            bash -n "$f"
+          done
+
+      - name: Mostrar versão
+        run: python3 adjoin.py --versao

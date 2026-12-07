@@ -1,0 +1,53 @@
+# /etc/adjoin/adjoin.conf
+# Configuração usada por "adjoin --config /etc/adjoin/adjoin.conf".
+# Copie para /etc/adjoin/adjoin.conf e ajuste os valores da sua empresa.
+# NÃO coloque a senha aqui: use --senha-arquivo (modo 600) ou ADJOIN_SENHA.
+
+[dominio]
+# Nome DNS do domínio (o mesmo que aparece em "realm discover").
+dominio = empresa.local
+
+# Realm Kerberos. Normalmente é o domínio em MAIÚSCULAS.
+realm = EMPRESA.LOCAL
+
+# IP ou FQDN de um controlador de domínio.
+# Deixe vazio para descobrir automaticamente via DNS/SRV.
+servidor = 10.0.0.10
+
+# Conta usada no ingresso. Prefira uma conta de serviço com permissão
+# apenas para criar computadores na OU abaixo.
+usuario_admin = Administrador
+
+# Arquivo com a senha (uma linha). Use chmod 600.
+# senha_arquivo = /root/adjoin.pass
+
+# OU onde a conta do computador será criada.
+# Exemplo: OU=Estacoes,OU=Matriz,DC=empresa,DC=local
+ou_computador = OU=Estacoes,DC=empresa,DC=local
+
+# Grupos do AD que terão sudo na estação (separados por vírgula).
+grupos_sudo = Domain Admins, TI
+
+# Restringir o login a estes grupos do AD. Vazio = todos os usuários do domínio.
+permitir_grupos =
+
+# Configurar o DNS da estação para usar o DC?
+definir_dns = sim
+
+# DNS primário. Vazio = usa o "servidor" acima.
+dns_primario =
+
+# DNS secundário (opcional). Deixe vazio se o DC já encaminha consultas
+# externas. Um DNS público aqui pode responder NXDOMAIN para o domínio AD.
+dns_secundario =
+
+# Instalar/configurar chrony apontando para o DC?
+# Recomendado se o relógio da estação estiver fora de sincronia.
+sincronizar_hora = nao
+
+# Nome curto da estação. Vazio = usa o hostname atual.
+# Máximo de 15 caracteres (limite do NetBIOS/AD).
+nome_curto =
+
+# Usuário do AD para testar a resolução no final (opcional).
+usuario_teste =

@@ -1,0 +1,13 @@
+# Lista de estações para o implantar-em-massa.sh
+#
+# Formato:
+#   host                nome_curto (opcional, até 15 caracteres)
+#
+# Se o nome curto for omitido, o script lê o hostname atual da máquina.
+# Hostnames repetidos fazem o script abortar (a menos que use
+# --permitir-duplicado).
+
+# host                nome_curto
+192.168.0.10          pca-01
+192.168.0.11          pca-02
+192.168.0.12          pca-03

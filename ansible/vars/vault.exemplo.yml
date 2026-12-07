@@ -1,0 +1,23 @@
+# Copie este arquivo para vars/vault.yml, preencha e criptografe:
+#
+#   cp vars/vault.exemplo.yml vars/vault.yml
+#   ansible-vault encrypt vars/vault.yml
+#
+# Para editar depois:
+#   ansible-vault edit vars/vault.yml
+#
+# A senha nunca deve ser colocada em inventory.ini, no playbook ou na
+# linha de comando do ansible-playbook.
+
+ad_senha: "TROQUE_ESTA_SENHA"
+
+# Variáveis comuns (não são segredo, podem ficar aqui ou no inventory):
+ad_dominio: empresa.local
+ad_servidor: 10.0.0.10
+ad_admin: svc-join
+ad_ou: "OU=Estacoes,OU=Matriz,DC=empresa,DC=local"
+ad_grupos_sudo: "Domain Admins, TI"
+ad_definir_dns: sim
+ad_sincronizar_hora: sim
+ad_usuario_teste: ""
+ad_forcar: false
